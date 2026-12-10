@@ -10,13 +10,27 @@
 
 ```css
 <style scoped>
-/* 第一层：头部 Tab（无 Tab 时连同 .page-tabs 一起删除） */
+/* 第一层：头部 Tab（全站唯一形态：下划线式；无 Tab 时连同 .page-tabs 及其全部 :deep 规则一起删除） */
 .page-tabs {
 	width: 100%;
 	padding: 0 15px;
 	box-sizing: border-box;
 	background-color: var(--el-bg-color);
 	border-bottom: 1px solid var(--el-border-color-light);
+}
+.page-tabs :deep(.el-tabs__header) {
+	margin: 0;
+}
+.page-tabs :deep(.el-tabs__nav-wrap::after) {
+	display: none;
+}
+.page-tabs :deep(.el-tabs__item) {
+	height: 46px;
+	line-height: 46px;
+}
+.page-tabs :deep(.el-tabs__active-bar) {
+	height: 2px;
+	border-radius: 2px 2px 0 0;
 }
 
 /* 第二层：检索条件容器 */
@@ -68,7 +82,7 @@
 </style>
 ```
 
-> **按需裁剪**：第一层无 Tab → 删 `.page-tabs`；第三层无按钮 → 删 `.left-panel`。配置驱动检索区（`list-page-rule.md` §2）下 `.search-wrap` / `.search-wrap--dynamic` / `.search-fields` / `.prefix-label` / `.default-hide` **常驻不裁剪**——可见条件数动态变化，折叠骨架随时可能生效。裁完若一条不剩，可保留空的 `<style scoped></style>` 或整段删除，**不要留无对应 DOM 的死样式**。
+> **按需裁剪**：第一层无 Tab → 删 `.page-tabs`（含全部 `:deep` 规则）；第三层无按钮 → 删 `.left-panel`。配置驱动检索区（`list-page-rule.md` §2）下 `.search-wrap` / `.search-wrap--dynamic` / `.search-fields` / `.prefix-label` / `.default-hide` **常驻不裁剪**——可见条件数动态变化，折叠骨架随时可能生效。裁完若一条不剩，可保留空的 `<style scoped></style>` 或整段删除，**不要留无对应 DOM 的死样式**。
 
 ---
 
@@ -84,7 +98,9 @@
 
 > **原因**：Element Plus 的 `<el-container>` 默认根据直接子元素自动检测方向。若子元素包含 `<el-header>` 或 `<el-footer>` 则为 `column`（垂直排列），否则为 `row`（水平排列）。第三层 `el-header` 被省略时会退化成水平布局，导致检索区与表格区意外左右排列。显式 `direction="vertical"` 消除这种隐式依赖。
 
-### 2.1 第一层：头部 Tab
+### 2.1 第一层：头部 Tab（全站唯一形态：下划线式）
+
+> **只有这一种形态**：头部 Tab 一律是 `.page-tabs` 下划线式 —— `div.page-tabs > el-tabs`（不写 `type`，即默认下划线）。**禁止**任何第二种形态：不得用 `<el-header class="header-tabs">` 再包一层、不得写 `el-tabs type="card"`、不得自造卡片式 / 分段式 / 药丸式 tabs。各状态数量可在 Tab 内用 `el-badge` 内联展示，形态不变。
 
 ```html
 <div class="page-tabs">
@@ -94,9 +110,9 @@
 </div>
 ```
 
-- 容器 class 固定 `page-tabs`，左右 `15px` 与 `.search-wrap` 对齐
+- 容器 class 固定 `page-tabs`，直接挂在 `div` 上，**不套 `el-header`**；左右 `15px` 与 `.search-wrap` 对齐
 - 底边框用 `var(--el-border-color-light)`，禁止硬编码色值
-- `el-tabs` 自带的下边距已够用，不要再在 `.page-tabs` 里加 `margin-bottom`
+- 视觉口径由 §1 的 `.page-tabs` + 四条 `:deep` 规则统一提供：tab 高 `46px`、激活条高 `2px` 上圆角、`el-tabs__header` 去默认下边距、隐藏 `nav-wrap::after` 默认底边；**禁止**再在 `.page-tabs` 里加 `margin-bottom`
 
 ### 2.2 第二层：检索条件容器（配置驱动，单 el-row）
 

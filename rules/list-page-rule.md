@@ -8,7 +8,7 @@
 
 | 层级 | 名称 | 载体 | 是否必需 |
 |---|---|---|---|
-| 第一层 | **头部 Tab** | `el-tabs`（`.page-tabs`） | 可选 — 仅当同一页需要在多个视图间切换时使用 |
+| 第一层 | **头部 Tab** | `div.page-tabs > el-tabs`（**下划线式，全站唯一形态**） | 可选 — 仅当同一页需要在多个视图间切换时使用 |
 | 第二层 | **检索条件** | `div.search-wrap.search-wrap--dynamic`（配置驱动，带模式标识） | 必需（无任何检索条件时可整层省略） |
 | 第三层 | **按钮** | `el-header` > `.left-panel` | 可选 — 有新增/批量操作等按钮时使用 |
 | 第四层 | **表格** | `el-main.nopadding` > `scTable` | 必需 |
@@ -81,6 +81,7 @@ methods: {
 > - 切换用 `reload()`（替换参数并回到第一页、清空选中/排序/筛选），**不要用 `upData()`**（`upData` 是合并参数，会残留上一个 Tab 的条件）。
 > - Tab 与第二层检索条件同时存在时，Tab 的字段不要再在检索条件里重复出现一遍。
 > - `el-tabs` 默认 `tab-position="top"`，不需要显式写。
+> - **只能下划线式（全站唯一形态）**：容器固定 `div.page-tabs > el-tabs`（默认 `type`，**不写 `type="card"`、不套 `el-header.header-tabs`、不自造第二种形态**）；需展示状态数量时用 `el-badge` 内联在 Tab 内即可，形态不变；样式逐字取 `style-css-rule.md` §1/§2.1。
 
 ---
 
@@ -733,6 +734,7 @@ methods: {
 | ✅ | 所有字段名使用 camelCase，禁止 snake_case |
 | ✅ | 第三层 `el-header` 可选，有按钮时添加，无按钮时省略 |
 | ✅ | 左右布局页面的左侧面板必须用 `side-*` 统一 class 与结构（§11），行高由全局 `.el-tree.menu` 提供 |
+| ✅ | **列表页必须支持 keep-alive 静默刷新**：`index.vue` 提供 `refreshOnActivate()`（或 `refreshTable` / `loadList`），菜单切回时按当前页 + 排序 + 已应用条件静默重拉，不闪 loading / 不清选中 / 不回滚（§12） |
 | ✅ | delete 调用使用 `.delete(row.id)`，mod 调用使用 `.put(submitData)` |
 | ❌ | 禁止手写多个 `el-row` 按行切检索条件、禁止空 `el-col` 占位、禁止把 `span` 写成 6/12/16/24 来凑行 |
 | ❌ | 禁止行间距贴死（漏写 `.search-fields` 的 `row-gap: 10px`） |
@@ -745,6 +747,7 @@ methods: {
 | ❌ | 禁止 mod 成功后直接用 `submitData` / `data` 覆盖行数据（`Object.assign(item, data)`），必须调 `get` 接口重新查询 |
 | ❌ | 禁止在 prop / v-model / search 中使用 snake_case 字段名 |
 | ❌ | 禁止给左侧面板按业务另起 class 名（如 `group-aside`/`type-aside`/`category-aside`）或在页面内自定义树行高 |
+| ❌ | 禁止用 `table.refresh()` / `upData()` / `reload()` 充当静默刷新（会闪 loading、清选中、滚回顶部）；也禁止列表页不提供任何刷新方法（菜单切回永远是旧快照） |
 
 
 ---
@@ -840,3 +843,93 @@ el-container                                  ← 根容器（横向）
 ### 11.5 完整参考
 
 `demos/side-panel.vue`：左侧面板可复制骨架（模板 + 过滤/拖拽/删除交互 + 统一样式块）。
+
+---
+
+## 12. keep-alive 静默刷新（菜单切回即更新）
+
+> 本节为列表页「菜单切回自动刷新」的**唯一处理方案**。真实参照：`eXenterprise/industrials/lines/index.vue` 的 `refreshOnActivate`、`eXmarketing/activity/manage/index.vue` 的 `refreshOnActivate`；机制见 `src/mixins/keepAliveRefresh.js`。
+
+### 12.1 机制：全局 mixin 按优先级探测刷新方法（强制）
+
+layout 的 `router-view` 包在 `<keep-alive :include="keepLiveRoute">` 内，路由守卫 `afterEach` 会把访问过的页面组件名全部入缓存——点回已打开过的菜单只是**唤醒旧实例**，`created` / `mounted` 不重跑，页面停在旧数据快照。
+
+全局 mixin（`src/main.js` 中 `app.mixin(keepAliveRefresh)`）在缓存页 `activated` 时按以下优先级探测并调用：
+
+| 优先级 | 方法 | 说明 |
+|---|---|---|
+| ① | `refreshOnActivate()` | 页面自定义激活刷新策略（最高优先，完全接管，**新页面统一用这个**） |
+| ② | `refreshTable()` | 与列表脚部「刷新」同口径 |
+| ③ | `loadList()` | 全站列表页标准取数方法 |
+| — | 都没有 | 保持缓存快照不刷新（**不允许**：表现为「切回还是旧数据」） |
+
+**强制**：每个列表页 `index.vue` 必须至少提供上表一个方法。页面若自带 `activated()` 钩子，mixin 会跳过（守卫 3，避免双拉），此时必须在 `activated` 内自行接管刷新；`keepAliveRefresh: false` 仅限纯静态页 / 特殊现场页退出。
+
+> 子组件也会收到 `activated`，mixin 已按 `$route.matched` 计算当前路由根页面组件过滤，**不要在子组件里再写激活刷新**（会重复请求）。
+
+### 12.2 静默口径（强制）
+
+「静默」= 只更新数据本身，界面现场全部保留：
+
+- **不闪表格 loading**，不出现骨架 / 空态闪烁；
+- **不清选中**（`clearSelection`）、**不重置滚动位置**（`setScrollTop(0)`）；
+- **不回第一页**：沿用当前 `page` / `pageSize` / 排序；
+- **保留已应用检索条件**（用已生效条件重拉，不是未提交的搜索草稿）；
+- **失败保留缓存快照**：不弹错、不清空表格。
+
+> **禁止**直接调 `this.$refs.table.refresh()` / `upData()` / `reload()` 充当静默刷新：`scTable.refresh()` 内部必然 `loading = true` + `clearSelection()` + `setScrollTop(0)`，页面会闪一下并跳回顶部（手动点刷新按钮仍走它们，不受此限）。
+
+### 12.3 实现模板（推荐写法）
+
+```js
+/**
+ * keep-alive 切回静默刷新（mixins/keepAliveRefresh 优先级①）
+ * 菜单切回本页时其它页面可能已改了数据，按当前页 + 排序 + 已应用条件重拉
+ */
+async refreshOnActivate() {
+	// ① 行派生依赖的主数据先重拉（档期 / 客群 / 区域 / 分类等），否则列文案停在旧缓存
+	await this.loadFilterOptions();
+
+	const table = this.$refs.table;
+	// ② 正在首查 / 手动刷新时不叠加请求
+	if (!table || table.loading) return;
+
+	// ③ 参数对齐 scTable.getData：当前页 + 每页条数 + 排序 + 已应用检索条件
+	const params = {
+		page: table.currentPage,
+		pageSize: table.scPageSize,
+		prop: table.prop,
+		order: table.order
+	};
+	this.visibleSearchFields.forEach(field => {
+		params[field.paramKey || field.key] = field.normalize(this.search[field.key]);
+	});
+
+	// ④ 取数：页面自有包装（queryList）或 apiObj.get 均可
+	const res = await this.queryList(params);
+	if (!res || res.code !== 200) return; // 静默失败：保留缓存快照
+
+	// ⑤ 只写回数据，不碰 loading / 选中 / 滚动 / 页码
+	table.tableData = res.data.records;
+	table.total = res.data.total;
+}
+```
+
+要点：
+
+1. **参数组装对齐 `scTable.getData`**：`page` / `pageSize` / `prop` / `order` 四个键名来自 `src/config/table.js` 的 `request` 配置；检索条件遍历可见字段按 `normalize` 折算（与 `upsearch` 同口径），隐藏字段不下发。
+2. **写回位置**：`table.tableData` / `table.total` 是 scTable 的响应式内部数据，**整体替换数组**即可触发渲染；禁止 `splice` 原地改内容（引用不变表格不刷新）。
+3. **主数据先于列表**：行派生字段（档期名、客群文案、区域名等）依赖本页缓存，必须先 `loadFilterOptions()` 再取列表。
+4. **失败兜底**：取数方法失败分支若会顺手清空 `listTotal` 等计数，需在静默刷新里还原（`this.listTotal = table.total`），表格数据保持不变。
+5. **不与保存回调重复刷新**：`handleSuccess`（add → `refresh()` / mod → 单行合并）仍走原逻辑，激活刷新只服务「菜单切回」。
+
+### 12.4 检查清单
+
+| # | 检查项 |
+|---|---|
+| 1 | `index.vue` 是否有 `refreshOnActivate()`（或 `refreshTable` / `loadList`） |
+| 2 | 是否按当前页码 / 排序 / 已应用条件取数（未偷偷回第一页、未使用搜索草稿） |
+| 3 | 是否有 `table.loading` 并发守卫 |
+| 4 | 失败是否保留快照（不清表、不弹错） |
+| 5 | 行派生依赖的主数据是否先重拉 |
+| 6 | 页面自带 `activated()` 时，是否在 activated 内自行接管（否则 mixin 跳过、数据不更新） |

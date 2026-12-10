@@ -1,6 +1,6 @@
 ---
 name: admin-ux
-description: 后台页面与抽屉的统一开发规范——列表页四层结构（头部Tab/检索条件/按钮/表格）、检索条件配置驱动动态布局（searchFields.js 单一事实来源 + 单 el-row v-for 一行三格自动换行 + row-gap 保留行间距 + 展开收起按可见条件数动态判定 + hiddenKey 裁剪增删自动重排不留缺格）、左右分类面板布局、API模型与字段命名；新增编辑容器按字段量量化选型（N=可见表单项数、L=通栏例外数、W=N−L：N≤6 且 L≤1 用 el-dialog 420/560px，N≥7 或 L≥2 用 el-drawer 窄50%/中75%/宽90%，列数绑定 1/2/3 列，L/N≥0.4 降为单列）、列表型抽屉（el-drawer+el-container+sc-table、drawer-table-main、按钮全在el-header、子抽屉通信与数据刷新）、查询条件型列表抽屉（头部多行检索 display:block + 明细表、footer 可选）、表单型抽屉与 save.vue（el-card 卡片化 + 卡片分区张数、通栏例外清单、上传/数字/日期组件白名单禁自研、append-to-body 样式落点、#footer、add/mod/view 三模式与提交契约、共用 Tab 的 profile 适配）；数据字典规范（scDictLabel 字典值标签、字典编码常量、DICT_TAG_TYPES 色表、dict-select/dict-radio 选择、字典与 i18n 分工）。Use when the user asks to create admin CRUD pages, list/save pages, drawer-based list or form/config drawers, 后台CRUD/列表页/新增编辑/表单页/检索条件/搜索区/动态检索字段/Tab分层/抽屉列表/查询条件抽屉/抽屉明细/定价配置/SKU管理/规则配置/动态字段配置/表单抽屉/卡片表单/一行三格/一行两格/窄抽屉/宽抽屉/对话框表单/字段量判定/上传组件/数据字典展示/字典值标签/scDictLabel/字典编码常量/字典颜色/状态列渲染/认证状态列.
+description: 后台页面与抽屉的统一开发规范——列表页四层结构（头部Tab/检索条件/按钮/表格）、检索条件配置驱动动态布局（searchFields.js 单一事实来源 + 单 el-row v-for 一行三格自动换行 + row-gap 保留行间距 + 展开收起按可见条件数动态判定 + hiddenKey 裁剪增删自动重排不留缺格）、左右分类面板布局、API模型与字段命名；新增编辑容器按字段量量化选型（N=可见表单项数、L=通栏例外数、W=N−L：N≤6 且 L≤1 用 el-dialog 420/560px，N≥7 或 L≥2 用 el-drawer 窄50%/中75%/宽90%，列数绑定 1/2/3 列，L/N≥0.4 降为单列）、列表型抽屉（el-drawer+el-container+sc-table、drawer-table-main、按钮全在el-header、子抽屉通信与数据刷新）、查询条件型列表抽屉（头部多行检索 display:block + 明细表、footer 可选）、表单型抽屉与 save.vue（el-card 卡片化 + 卡片分区张数、通栏例外清单、上传/数字/日期组件白名单禁自研、append-to-body 样式落点、#footer、add/mod/view 三模式与提交契约、共用 Tab 的 profile 适配）；数据字典规范（scDictLabel 字典值标签、字典编码常量、DICT_TAG_TYPES 色表、dict-select/dict-radio 选择、字典与 i18n 分工）。Use when the user asks to create admin CRUD pages, list/save pages, drawer-based list or form/config drawers, 后台CRUD/列表页/新增编辑/表单页/检索条件/搜索区/动态检索字段/Tab分层/抽屉列表/查询条件抽屉/抽屉明细/定价配置/SKU管理/规则配置/动态字段配置/表单抽屉/卡片表单/一行三格/一行两格/窄抽屉/宽抽屉/对话框表单/字段量判定/上传组件/数据字典展示/字典值标签/scDictLabel/字典编码常量/字典颜色/状态列渲染/认证状态列/列表页静默刷新/菜单切回自动刷新/keep-alive刷新.
 ---
 
 # Skill: admin-ux — 后台列表页与抽屉统一开发规范
@@ -25,8 +25,8 @@ description: 后台页面与抽屉的统一开发规范——列表页四层结�
 | `README.md` | 技能总览、适用技术栈、快速入门 |
 | `rules/field-naming-rule.md` | 表结构 snake_case → 前端 camelCase 字段命名映射 |
 | `rules/api-model-rule.md` | API 模型目录、命名空间写法、RESTful 五方法、重复 key 排错 |
-| `rules/list-page-rule.md` | 列表页**四层结构**（§1）、**配置驱动检索区**（§2：searchFields.js 单一事实来源、单 el-row 一行三格自动换行、row-gap 行间距、动态展开收起、hiddenKey 裁剪与入参折算）、prefix（§3）、scTable 与操作列（§5–§6）、script 骨架（§7）、**左右布局左侧分类面板**（§11） |
-| `rules/style-css-rule.md` | 列表页标准样式块（`.page-tabs`/`.search-wrap`/`.search-wrap--dynamic` 模式标识/`.search-fields`/`.prefix-label`/`.left-panel`/`.default-hide`）与四层落点、**抽屉检索头部样式块（§4）** |
+| `rules/list-page-rule.md` | 列表页**四层结构**（§1）、**配置驱动检索区**（§2：searchFields.js 单一事实来源、单 el-row 一行三格自动换行、row-gap 行间距、动态展开收起、hiddenKey 裁剪与入参折算）、prefix（§3）、scTable 与操作列（§5–§6）、script 骨架（§7）、**左右布局左侧分类面板**（§11）、**keep-alive 静默刷新**（§12：菜单切回自动重拉、不闪 loading） |
+| `rules/style-css-rule.md` | 列表页标准样式块（`.page-tabs` = **下划线唯一形态**，含 `:deep` 高度 46px / 激活条 2px / 去默认边距；`.search-wrap`/`.search-wrap--dynamic` 模式标识/`.search-fields`/`.prefix-label`/`.left-panel`/`.default-hide`）与四层落点、**抽屉检索头部样式块（§4）** |
 | `rules/drawer-layout-rule.md` | 两类抽屉骨架（§1）、**查询条件型列表抽屉（§1.3）**、列表型按钮归位（§2）、表格边距 `.drawer-table-main`（§3）、**多行头部 display:block（§3.2）**、**宽度档位（窄/中/宽）与列数绑定、px 例外**（§4）、类型判定（§6） |
 | `rules/form-drawer-card-rule.md` | **表单型容器单一事实来源**：计分口径 N/L/W（§0）、**对话框 vs 抽屉选型**（§1）、**档位与 1/2/3 列判定**（§2）、通栏例外（§3）、组件白名单（§4）、卡片分区与样式块（§5）、`append-to-body` 落点（§6）、footer（§7）、本仓校准表（§9） |
 | `rules/save-drawer-rule.md` | **save.vue 行为契约**：骨架属性（§1）、组件用法补充（§2）、add/mod/view 三模式（§3）、日期段拆分合并（§4）、校验（§5）、submit（§6）、emits（§7） |
@@ -34,7 +34,7 @@ description: 后台页面与抽屉的统一开发规范——列表页四层结�
 | `rules/dict-rule.md` | **数据字典单一事实来源**：字典 vs i18n 边界（§1）、`$DICT` 取数链路（§2）、展示组件 `sc-dict-label` 契约与四种用法（§3）、选择组件 `dict-select`/`dict-radio`（§4）、字典编码常量与 `DICT_TAG_TYPES` 色表（§5）、新增字典清单（§6）、Review 红线（§7） |
 | `rules/shared-tab-profile-rule.md` | 两模块共用同一套 Tab / 抽屉的「档案（profile）+ 适配器」规范、零回归红线 |
 | `demos/api-model-demo.js` | API 模型完整代码（可复制） |
-| `demos/index.vue` | 列表页完整代码（配置驱动检索区：单 el-row v-for + 动态展开收起） |
+| `demos/index.vue` | 列表页完整代码（配置驱动检索区：单 el-row v-for + 动态展开收起 + keep-alive 静默刷新） |
 | `demos/search-fields-demo.js` | 检索字段配置完整代码（SEARCH_FIELDS 字段描述契约 + createSearch，可复制） |
 | `demos/side-panel.vue` | 左右布局左侧分类面板骨架（过滤 + 可拖拽树 + 行操作 + `side-*` 样式块） |
 | `demos/save.vue` | 列表页配套的 save.vue 抽屉表单完整代码 |
@@ -56,7 +56,7 @@ description: 后台页面与抽屉的统一开发规范——列表页四层结�
 
 | 层级 | 名称 | 载体 | 必需 |
 |---|---|---|---|
-| 第一层 | 头部 Tab | `div.page-tabs` > `el-tabs` | 可选 — 仅同一实体多视图切换时 |
+| 第一层 | 头部 Tab | `div.page-tabs` > `el-tabs`（**下划线唯一形态，禁 card/header-tabs**） | 可选 — 仅同一实体多视图切换时 |
 | 第二层 | 检索条件 | `div.search-wrap.search-wrap--dynamic` > `el-row.search-fields`（配置驱动 v-for，左缘主色竖条模式标识） | 必需（无检索条件可整层省略） |
 | 第三层 | 按钮 | `el-header` > `.left-panel` | 可选 — 有新增/批量操作时 |
 | 第四层 | 表格 | `el-main.nopadding` > `scTable` | 必需 |
@@ -108,7 +108,7 @@ description: 后台页面与抽屉的统一开发规范——列表页四层结�
 
 7. **四层结构与层序不可变** —— 头部 Tab → 检索条件 → 按钮 → 表格；「搜索/重置/展开收起」留在第二层尾部
 8. **内层 `<el-container>` 必须显式 `direction="vertical"`** —— 否则省略 `el-header` 时会退化为水平布局
-9. **头部 Tab 只做视图切换** —— `el-tab-pane` 只写 `label` + `name`、内容为空；切换用 `reload()`（替换参数回第一页）而非 `upData()`；Tab 已覆盖的字段不得在检索区重复
+9. **头部 Tab 只做视图切换，且全站唯一下划线形态** —— `el-tab-pane` 只写 `label` + `name`、内容为空；切换用 `reload()`（替换参数回第一页）而非 `upData()`；Tab 已覆盖的字段不得在检索区重复；**形态固定** `div.page-tabs > el-tabs`（默认下划线，需展示状态数时用 `el-badge` 内联），**禁止** `el-header.header-tabs` + `el-tabs type="card"` 卡片式及任何第二种 Tab 形态（样式见 `style-css-rule.md` §1/§2.1）
 10. **检索条件配置驱动、单 el-row 渲染** —— 全部条件声明在模块 `searchFields.js` 的 `SEARCH_FIELDS`（单一事实来源，含 `createSearch` 初始值工厂）；页面用单个 `el-row.search-fields` + `v-for="visibleSearchFields"`，每格 `:span="8"` 自动换行；禁止手写多个 `el-row` 按行切条件、禁止空 `el-col` 占位、禁止 `:span="6/12/16/24"`；增删 / 隐藏字段自动整体重排，行内不留缺格
 11. **行间距保留 + 展开收起动态判定** —— `.search-fields { row-gap: 10px; margin-bottom: 10px; }` 换行后行与行不能贴死；展开/收起由 `searchCollapsible`（可见条件数 > 3）判定，收起时 `index >= 3` 挂 `default-hide`；≤ 3 时入口自动不渲染，`searchExpanded`/`searchCollapsible`/`.default-hide` 常驻骨架无需手工删改
 12. **隐藏字段不入参** —— `visibleSearchFields` 按 `hiddenKey` 过滤（与表格列 `showField` 同口径）；入参遍历可见字段按 `normalize` 折算（禁 `{...this.search}` 直传），隐藏字段不下发；重置初始值由 `createSearch()` 派生，禁止手写第二份字面量
@@ -117,34 +117,35 @@ description: 后台页面与抽屉的统一开发规范——列表页四层结�
 15. **左右布局左侧面板形态统一** —— `el-aside width="280px"` + `side-header` + `el-main.nopadding` > `.side-tree-wrap` > `el-tree.menu.side-tree` + `el-footer`；class 一律 `side-*`，行高 36px 由全局 `.el-tree.menu` 提供，页面禁止自定义
 16. **删除/危险操作必须 `this.$confirm()` 二次确认**（禁 `el-popconfirm`），确认逻辑写在 handler 内；删除只能 `splice` 局部更新，不整页重载
 17. **mod 成功后必须 `get.get(data.id)` 重查后端最新数据再 `Object.assign` 更新行** —— 禁止用 `submitData` 直接覆盖行
+18. **每个列表页必须支持 keep-alive 静默刷新** —— `index.vue` 提供 `refreshOnActivate()`（或 `refreshTable` / `loadList`），菜单切回缓存页时按当前页 + 排序 + 已应用条件静默重拉：不闪 loading、不清选中、不重置滚动与页码；**禁止**用 `table.refresh()` / `upData()` / `reload()` 充当静默刷新（它们必打 loading、清选中、滚回顶部），失败保留缓存快照；页面自带 `activated()` 时须在 activated 内自行接管（mixin 会跳过），详见 `list-page-rule.md` §12
 
 ### C. 抽屉
 
-18. **新增/编辑先选容器再定档** —— 数 `N`（可见表单项数，取最多态）与 `L`（通栏例外数）：`N ≤ 6` 且 `L ≤ 1` 必须用 `el-dialog`（`N ≤ 3` → `420px`、`4–6` → `560px`，单列不卡片化）；`N ≥ 7` 或 `L ≥ 2` 用 `el-drawer` + `direction="rtl"`，宽度按 `W = N − L` 取 `50%`/`75%`/`90%`，**禁止 `:size="600"` 数字绑定与 px 单位**；完整判定与例外清单见 `form-drawer-card-rule.md` §0–§2、`drawer-layout-rule.md` §4.1
-19. **列表型抽屉：内容区必须 `el-container` 包裹**（显式 `direction="vertical"`），`el-main` 用 **`class="drawer-table-main"`** 提供两边/底部 16px、顶部 12px 留白，**不再用 `nopadding`**
-20. **列表型抽屉：所有业务按钮放 `el-header` > `.left-panel`** —— 行内按钮只出现在表格**操作列**（`fixed="right"`）；取消/确定/保存只放 `#footer`
-21. **无 `el-header` 时 `el-main` 必须加 `style="border-top:1px solid var(--el-border-color-light);"`**；**有 `el-header` 时禁止再加**（双线）；禁止硬编码 `#EBEEF0`
-22. **表格统一 `sc-table`（禁原生 `el-table`）**，必须 `stripe border`，无分页场景必须 `hide-pagination`，空状态用 `<template #empty>` + `el-empty :image-size="60"`
-23. **表单型抽屉必须卡片化** —— `el-card class="form-card" shadow="never"` + `#header` 内 `span.card-title`，禁止 `el-divider`；类名统一 `.form-card`/`.drawer-form`/`.card-title`，禁止按业务另起；**卡片张数按字段量**：`N ≤ 8` 可 1 张、`N ≥ 9` 必须 2–3 张；**对话框不卡片化**
-24. **卡内列数由档位绑定** —— 窄档 `50%` → 1 列（`:span="24"`）、中档 `75%` → 2 列（`:span="12"`）、宽档 `90%` → 3 列（`:span="8"`），按 `form` 声明顺序连续填满，只有末行可缺且缺在行尾；禁止裸放 `el-form-item`、禁止 `label-position="top"`；`label-width="100px"`、控件 `style="width: 100%;"`；view 态用 `el-descriptions` 同列数对齐；**`L/N ≥ 0.4` 降为单列**；承载 `el-form` 的 `el-main` 必须 `class="nopadding"`
-25. **通栏例外（`:span="24"`）只有清单内那几类** —— 备注/多行文本 `textarea`、地址（省市区级联 + 详细地址）、富文本 `sc-editor`、多图 `sc-upload-multiple`、文件 `sc-upload-file`、视频 `sc-upload-video`、内嵌子表 `sc-form-table`/`sc-table`、树勾选面板 `el-tree`、提示条 `el-alert`；例外项放卡片末尾或独立成卡。**单图 `sc-upload` 占一格，下拉树 `el-tree-select` 占一格，数字 `el-input-number` 不是例外**
-26. **上传等能力必须用组件库现成组件，禁止自研自绘** —— `sc-upload` / `sc-upload-multiple` / `sc-upload-file` / `sc-upload-video`（`src/ecxui.js` 全局注册）；禁止自绘 `el-upload`、禁止用未全局注册的 `ScFileUpload`、禁止另引第三方裁剪库；选表用 `sc-table-select`、内嵌子表用 `sc-form-table`
-27. **`DictSelect`/`DictRadio`/`ScDatePicker` 必须 import + components 注册**，日期一律 kebab-case `<sc-date-picker>`；**数字必须 `el-input-number` + `controls-position="right"`**（禁 `el-input type="number"`）
-28. **`append-to-body` 抽屉的 scoped 样式必须落在本组件模板内元素上** —— 禁止依赖深穿透 `.el-drawer__body` 等 EP 外层容器（传送后不命中，样式静默失效）
-29. **`#footer`（或 `el-container > el-footer`）只放提交类按钮** —— `readonly`/`view` 态隐藏提交按钮、`:disabled` 禁用表单；同一模块内只保留一种底部写法；**查询条件型列表抽屉（纯明细、无提交动作）可整体省略 `#footer`**，靠右上 X / ESC 关闭
-30. **每个 save.vue 必须实现 add/mod/view 三模式** —— `titleMap` + `open(mode)` 链式返回 + `setData` 逐字段回填 + `emits: ['success','closed']`；`@closed` 复位内部状态
-31. **子抽屉/对话框与父 `el-drawer` 同级放置** —— 通过 `append-to-body` 浮层，不嵌进父 `el-container`；宽度须比父小至少一档（降到 `50%` 后改回单列）
-32. **同一模块打开方式统一** —— 全用 `v-model:visible` 或全用 `open()`，不混用；数据变更靠 `@refresh`/`@confirm` 通知父级回刷，父级 `loadData()` 后必须按稳定标识（`id`/`code`/`productSkuCode`）重新定位并替换当前引用
-33. **两模块 Tab/抽屉高度相似时禁止复制副本** —— 走「共用组件 + 每模块一份 profile（键名映射 + 显示文案）」；新增 props 默认值必须等于原模块现状，改完回归原模块
+19. **新增/编辑先选容器再定档** —— 数 `N`（可见表单项数，取最多态）与 `L`（通栏例外数）：`N ≤ 6` 且 `L ≤ 1` 必须用 `el-dialog`（`N ≤ 3` → `420px`、`4–6` → `560px`，单列不卡片化）；`N ≥ 7` 或 `L ≥ 2` 用 `el-drawer` + `direction="rtl"`，宽度按 `W = N − L` 取 `50%`/`75%`/`90%`，**禁止 `:size="600"` 数字绑定与 px 单位**；完整判定与例外清单见 `form-drawer-card-rule.md` §0–§2、`drawer-layout-rule.md` §4.1
+20. **列表型抽屉：内容区必须 `el-container` 包裹**（显式 `direction="vertical"`），`el-main` 用 **`class="drawer-table-main"`** 提供两边/底部 16px、顶部 12px 留白，**不再用 `nopadding`**
+21. **列表型抽屉：所有业务按钮放 `el-header` > `.left-panel`** —— 行内按钮只出现在表格**操作列**（`fixed="right"`）；取消/确定/保存只放 `#footer`
+22. **无 `el-header` 时 `el-main` 必须加 `style="border-top:1px solid var(--el-border-color-light);"`**；**有 `el-header` 时禁止再加**（双线）；禁止硬编码 `#EBEEF0`
+23. **表格统一 `sc-table`（禁原生 `el-table`）**，必须 `stripe border`，无分页场景必须 `hide-pagination`，空状态用 `<template #empty>` + `el-empty :image-size="60"`
+24. **表单型抽屉必须卡片化** —— `el-card class="form-card" shadow="never"` + `#header` 内 `span.card-title`，禁止 `el-divider`；类名统一 `.form-card`/`.drawer-form`/`.card-title`，禁止按业务另起；**卡片张数按字段量**：`N ≤ 8` 可 1 张、`N ≥ 9` 必须 2–3 张；**对话框不卡片化**
+25. **卡内列数由档位绑定** —— 窄档 `50%` → 1 列（`:span="24"`）、中档 `75%` → 2 列（`:span="12"`）、宽档 `90%` → 3 列（`:span="8"`），按 `form` 声明顺序连续填满，只有末行可缺且缺在行尾；禁止裸放 `el-form-item`、禁止 `label-position="top"`；`label-width="100px"`、控件 `style="width: 100%;"`；view 态用 `el-descriptions` 同列数对齐；**`L/N ≥ 0.4` 降为单列**；承载 `el-form` 的 `el-main` 必须 `class="nopadding"`
+26. **通栏例外（`:span="24"`）只有清单内那几类** —— 备注/多行文本 `textarea`、地址（省市区级联 + 详细地址）、富文本 `sc-editor`、多图 `sc-upload-multiple`、文件 `sc-upload-file`、视频 `sc-upload-video`、内嵌子表 `sc-form-table`/`sc-table`、树勾选面板 `el-tree`、提示条 `el-alert`；例外项放卡片末尾或独立成卡。**单图 `sc-upload` 占一格，下拉树 `el-tree-select` 占一格，数字 `el-input-number` 不是例外**
+27. **上传等能力必须用组件库现成组件，禁止自研自绘** —— `sc-upload` / `sc-upload-multiple` / `sc-upload-file` / `sc-upload-video`（`src/ecxui.js` 全局注册）；禁止自绘 `el-upload`、禁止用未全局注册的 `ScFileUpload`、禁止另引第三方裁剪库；选表用 `sc-table-select`、内嵌子表用 `sc-form-table`
+28. **`DictSelect`/`DictRadio`/`ScDatePicker` 必须 import + components 注册**，日期一律 kebab-case `<sc-date-picker>`；**数字必须 `el-input-number` + `controls-position="right"`**（禁 `el-input type="number"`）
+29. **`append-to-body` 抽屉的 scoped 样式必须落在本组件模板内元素上** —— 禁止依赖深穿透 `.el-drawer__body` 等 EP 外层容器（传送后不命中，样式静默失效）
+30. **`#footer`（或 `el-container > el-footer`）只放提交类按钮** —— `readonly`/`view` 态隐藏提交按钮、`:disabled` 禁用表单；同一模块内只保留一种底部写法；**查询条件型列表抽屉（纯明细、无提交动作）可整体省略 `#footer`**，靠右上 X / ESC 关闭
+31. **每个 save.vue 必须实现 add/mod/view 三模式** —— `titleMap` + `open(mode)` 链式返回 + `setData` 逐字段回填 + `emits: ['success','closed']`；`@closed` 复位内部状态
+32. **子抽屉/对话框与父 `el-drawer` 同级放置** —— 通过 `append-to-body` 浮层，不嵌进父 `el-container`；宽度须比父小至少一档（降到 `50%` 后改回单列）
+33. **同一模块打开方式统一** —— 全用 `v-model:visible` 或全用 `open()`，不混用；数据变更靠 `@refresh`/`@confirm` 通知父级回刷，父级 `loadData()` 后必须按稳定标识（`id`/`code`/`productSkuCode`）重新定位并替换当前引用
+34. **两模块 Tab/抽屉高度相似时禁止复制副本** —— 走「共用组件 + 每模块一份 profile（键名映射 + 显示文案）」；新增 props 默认值必须等于原模块现状，改完回归原模块
 
 ### D. 数据字典
 
-34. **字典值的展示一律用 `<sc-dict-label>`** —— 全局注册，页面无需 import；**禁止**手写 `<el-tag>{{ $DICT.getDictName(...) }}</el-tag>`，**禁止**页面成对保留 `xxxText(value)` + `xxxTagType(value)` 两个方法
-35. **字典编码禁止写字面量** —— 统一在模块 `dict.js` 导出 `XXX_DICT_CODE` 常量（如 `SOURCE_TYPE_DICT_CODE = 'user_reg_type'`）；模板里取不到 import 常量就用 computed 暴露，禁止在模板里直接写 `'user_reg_type'`
-36. **字典颜色只在 `utils/dict.js` 的 `DICT_TAG_TYPES` 登记** —— 页面不传色值、不写死 `#xxxxxx`；新增字典只改注册表；未登记默认 `info`
-37. **字典只答「值 → 显示名」，不进语言包** —— 字段中文名走 `field.*`、页面文案走 `views.*`；字典项里的中文永远不迁入 i18n（与 `skill-admin-i18n` 的边界）
-38. **字典选择用 `dict-select` / `dict-radio`，禁手写 `el-option`** —— 两者非全局，必须 import + `components` 注册；同一字段在列表（`sc-dict-label`）与表单（`dict-select`）的 `dict-code` 必须是同一个常量
-39. **字典未命中显示占位（`--`），不暴露内部 key** —— `fallback` 仅在后端确实会下发未登记值时开启；禁止在循环体/单元格各自请求字典（`sc-dict-label` 已内建并发去重 + 节流）
+35. **字典值的展示一律用 `<sc-dict-label>`** —— 全局注册，页面无需 import；**禁止**手写 `<el-tag>{{ $DICT.getDictName(...) }}</el-tag>`，**禁止**页面成对保留 `xxxText(value)` + `xxxTagType(value)` 两个方法
+36. **字典编码禁止写字面量** —— 统一在模块 `dict.js` 导出 `XXX_DICT_CODE` 常量（如 `SOURCE_TYPE_DICT_CODE = 'user_reg_type'`）；模板里取不到 import 常量就用 computed 暴露，禁止在模板里直接写 `'user_reg_type'`
+37. **字典颜色只在 `utils/dict.js` 的 `DICT_TAG_TYPES` 登记** —— 页面不传色值、不写死 `#xxxxxx`；新增字典只改注册表；未登记默认 `info`
+38. **字典只答「值 → 显示名」，不进语言包** —— 字段中文名走 `field.*`、页面文案走 `views.*`；字典项里的中文永远不迁入 i18n（与 `skill-admin-i18n` 的边界）
+39. **字典选择用 `dict-select` / `dict-radio`，禁手写 `el-option`** —— 两者非全局，必须 import + `components` 注册；同一字段在列表（`sc-dict-label`）与表单（`dict-select`）的 `dict-code` 必须是同一个常量
+40. **字典未命中显示占位（`--`），不暴露内部 key** —— `fallback` 仅在后端确实会下发未登记值时开启；禁止在循环体/单元格各自请求字典（`sc-dict-label` 已内建并发去重 + 节流）
 
 ## 标准开发流程
 
@@ -167,6 +168,7 @@ Step 3  列表页 index.vue
       · 展开收起走 searchCollapsible（可见数 > 3）；入参遍历可见字段按 normalize 折算
   → 有稳定分类维度 → 改左右布局，左侧照抄 demos/side-panel.vue 的 side-* 面板
   → 表格 scTable(stripe border remoteSort remoteFilter) + 操作列 fixed="right"
+  → 声明 refreshOnActivate()：菜单切回静默刷新（当前页 + 已应用条件重拉，不闪 loading / 不清选中，§12）
   → 字典值列：columns.js 标 dictCode（编码取常量），单元格统一 sc-dict-label → dict-rule.md
   → list-page-rule.md §2 + demos/search-fields-demo.js + demos/index.vue
 
@@ -201,7 +203,7 @@ Step 6  若新模块与既有模块高度相似
 
 | 主题 | 只认这个文件 |
 |---|---|
-| 列表页结构 / 配置驱动检索区 / 左右面板 | `rules/list-page-rule.md` |
+| 列表页结构 / 配置驱动检索区 / 左右面板 / keep-alive 静默刷新 | `rules/list-page-rule.md` |
 | 列表页样式块 | `rules/style-css-rule.md` |
 | 抽屉宽度档位、列表型骨架与表格边距 | `rules/drawer-layout-rule.md` |
 | 容器选型（对话框 vs 抽屉）、N/L/W 计分、档位与列数、卡片张数、通栏例外、组件白名单、卡片样式 | `rules/form-drawer-card-rule.md` |

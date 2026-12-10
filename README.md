@@ -105,7 +105,7 @@ skill-admin-ux/
 ├── rules/                             # 纯文字规范（只写规则）
 │   ├── field-naming-rule.md           # snake_case → camelCase 字段映射
 │   ├── api-model-rule.md              # API 模型（RESTful 五方法、重复 key 排错）
-│   ├── list-page-rule.md              # 列表页四层 / 配置驱动检索区（searchFields.js）/ 左右布局左侧面板
+│   ├── list-page-rule.md              # 列表页四层 / 配置驱动检索区（searchFields.js）/ 左右布局左侧面板 / keep-alive 静默刷新（§12）
 │   ├── style-css-rule.md              # 列表页标准样式块与四层落点
 │   ├── drawer-layout-rule.md          # 两类抽屉骨架 + 表格边距 + 宽度档位（窄/中/宽）与列数绑定
 │   ├── form-drawer-card-rule.md       # 容器选型（对话框/抽屉）+ N/L/W 计分 + 档位与列数 + 卡片分区 + 通栏例外 + 组件白名单 + append-to-body 落点
@@ -115,7 +115,7 @@ skill-admin-ux/
 │   └── shared-tab-profile-rule.md     # 跨模块共用 Tab/抽屉的「档案 + 适配器」
 ├── demos/                             # 完整代码 Demo（可直接落地）
 │   ├── api-model-demo.js              # API 模型示例（税率管理）
-│   ├── index.vue                      # 列表页（配置驱动检索区：单 el-row v-for + 动态展开收起）
+│   ├── index.vue                      # 列表页（配置驱动检索区：单 el-row v-for + 动态展开收起 + keep-alive 静默刷新）
 │   ├── search-fields-demo.js          # 检索字段配置（SEARCH_FIELDS 契约 + createSearch）
 │   ├── side-panel.vue                 # 左右布局左侧分类面板骨架
 │   ├── save.vue                       # save.vue 表单（三模式 + 卡片分区）
@@ -135,6 +135,8 @@ skill-admin-ux/
 #      模块目录建 searchFields.js（SEARCH_FIELDS + createSearch，照抄 demos/search-fields-demo.js）
 #      单个 el-row.search-fields + v-for，一行三格自动换行，row-gap:10px 保留行间距
 #      展开收起按可见条件数 > 3 动态判定；入参按 normalize 折算
+#    → 声明 refreshOnActivate()：菜单切回静默刷新（当前页 + 排序 + 已应用条件重拉，
+#      不闪 loading / 不清选中 / 不回第一页，禁用 table.refresh() 充当，§12）
 #    左分类 + 右列表 → 左侧直接复制 demos/side-panel.vue
 #    → rules/list-page-rule.md §2 + demos/index.vue
 # 4. 新增/编辑容器：先数 N / L / W
@@ -156,7 +158,7 @@ skill-admin-ux/
 
 | 主题 | 唯一来源 |
 |---|---|
-| 列表页结构、配置驱动检索区、左右面板 | `rules/list-page-rule.md` |
+| 列表页结构、配置驱动检索区、左右面板、keep-alive 静默刷新 | `rules/list-page-rule.md` |
 | 列表页样式块 | `rules/style-css-rule.md` |
 | 抽屉宽度档位、列表型骨架与表格边距 | `rules/drawer-layout-rule.md` |
 | 容器选型（对话框 vs 抽屉）、N/L/W 计分、档位与列数、卡片分区、通栏例外、组件白名单、卡片样式 | `rules/form-drawer-card-rule.md` |

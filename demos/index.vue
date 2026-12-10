@@ -293,11 +293,17 @@ export default {
 		 * 被隐藏的字段不下发；禁止 {...this.search} 直传
 		 */
 		upsearch() {
+			this.$refs.table.upData(this.searchPayload());
+		},
+		/**
+		 * 检索入参折算（单一来源）：搜索与静默刷新共用，避免两处各拼一遍参数
+		 */
+		searchPayload() {
 			const params = {};
 			this.visibleSearchFields.forEach(field => {
 				params[field.paramKey || field.key] = field.normalize(this.search[field.key]);
 			});
-			this.$refs.table.upData(params);
+			return params;
 		},
 		/**
 		 * 操作成功回调
@@ -314,6 +320,30 @@ export default {
 					});
 				}
 			}
+		},
+		/**
+		 * keep-alive 静默刷新（本页方法名即契约，每页必写）：
+		 * 菜单切回缓存页时，其它页 / 其它人可能已改了数据，按「当前页 + 排序 + 已应用检索条件」重拉。
+		 * 静默口径——不闪表格 loading、不清选中、不重置滚动与页码，因此不能调 table.refresh()
+		 * （它必打 loading、clearSelection、滚回顶部），改为自行取数后写回表格内部数据。
+		 * 由全局 mixin mixins/keepAliveRefresh 在 activated 时按 ①refreshOnActivate ②refreshTable
+		 * ③loadList 顺序探测；页面自带 activated() 时 mixin 会跳过，须在 activated 内自行调用本方法。
+		 */
+		async refreshOnActivate() {
+			const table = this.$refs.table;
+			if (!table || table.loading) return; // 首查 / 手工刷新进行中，不叠加请求
+			const res = await this.apiObj.get({
+				page: table.currentPage,
+				pageSize: table.scPageSize,
+				prop: table.prop,
+				order: table.order,
+				...this.searchPayload()
+			});
+			// 失败保留缓存快照：不能拿空数据覆盖用户正看的列表
+			if (res.code != 200) return;
+			const data = res.data || {};
+			table.tableData = data.records || data.rows || []; // 整体替换数组才触发重渲染，禁止 splice 原地改
+			table.total = data.total || 0;
 		},
 	},
 };
