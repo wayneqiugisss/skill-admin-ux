@@ -29,7 +29,7 @@ el-drawer（size="75%" direction="rtl"）
 
 ```
 el-drawer（size 按 W：50% / 75% / 90%，direction="rtl" append-to-body :close-on-click-modal="false"）
-├── el-form.drawer-form（label-width="100px"）
+├── el-form.drawer-form（label-position="top"）
 │   ├── el-card.form-card（shadow="never"）  ← 分区块，#header → span.card-title
 │   │   └── el-row :gutter="20" → el-col × 列数（窄 1 列 span=24 / 中 2 列 span=12 / 宽 3 列 span=8，通栏例外 :span="24"）
 │   └── el-card.form-card（shadow="never"）  ← 分区块 …

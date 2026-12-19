@@ -38,7 +38,7 @@
   append-to-body
   @closed="$emit('closed')"
 >
-  <el-form ref="dialogForm" class="dialog-form" :model="form" :rules="rules" :disabled="mode=='show'" label-width="100px">
+  <el-form ref="dialogForm" class="dialog-form" :model="form" :rules="rules" :disabled="mode=='show'" label-position="top">
     <el-row :gutter="20">
       <el-col :span="24"><!-- 表单项 --></el-col>
       <el-col :span="24"><!-- 通栏例外项 --></el-col>
@@ -60,7 +60,7 @@
 
 ```html
 <el-drawer :title="titleMap[mode]" v-model="visible" size="75%" direction="rtl" destroy-on-close :close-on-click-modal="false" @closed="$emit('closed')">
-  <el-form ref="dialogForm" class="drawer-form" :model="form" :rules="rules" :disabled="mode=='show'" label-width="100px">
+  <el-form ref="dialogForm" class="drawer-form" :model="form" :rules="rules" :disabled="mode=='show'" label-position="top">
     <el-card class="form-card" shadow="never">
       <template #header><span class="card-title">{{ $t('common.basicInfo') }}</span></template>
       <el-row :gutter="20">
@@ -102,11 +102,13 @@
 
 | 项 | 取值 | 说明 |
 |---|---|---|
-| `label-width` | **`100px`**（上限 `120px`） | 标签超 5 字缩短文案，不要加宽 label |
-| `label-position` | **不写（默认 left）** | 禁止 `label-position="top"` |
+| `label-position` | **必须 `"top"`** | 全站唯一标签位置：标签在控件上方。禁止 `left` / `right` / 不写（Element Plus 默认左侧标签）；存量所有 `el-form` 均已统一为 `top` |
+| `label-width` | **不再写** | 标签在上方铺满一行，`label-width` 无效，存量已一并清除 |
 | 控件宽度 | **`style="width: 100%;"`** | 禁止 `width: 260px` 之类定宽 |
 | `el-row` | `:gutter="20"` | 与列表页检索区同值 |
 | 单元格最小宽度 | **≥ 260px**（含 label） | 屏宽不足时由档位而非 span 兜底：档位已按 W 收敛 |
+
+> 标签位置不再有「left 模式」：`label-position="left"`、`label-position="right"`、省略不写三种写法一律禁止，所有 `el-form`（对话框 / 抽屉 / 页面表单 / 配置面板）统一只写 `label-position="top"`。
 
 ### 2.2 只读态（查看）列数对齐
 

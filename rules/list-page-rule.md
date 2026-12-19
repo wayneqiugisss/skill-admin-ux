@@ -26,9 +26,9 @@ el-container
   └─ el-container direction="vertical"  ← 【强制】必须显式设置 direction="vertical"
        ├─ 第一层：头部 Tab（div.page-tabs）        ← 可选
        │    └─ el-tabs v-model="activeTab" @tab-change="onTabChange"
-       ├─ 第二层：检索条件（div.search-wrap.search-wrap--dynamic，左缘主色竖条模式标识）
+       ├─ 第二层：检索条件（div.search-wrap.search-wrap--dynamic，左缘灰色竖条模式标识）
        │    ├─ el-row.search-fields：v-for 全部可见条件（每行 3 格自动换行，row-gap 保留行间距）
-       │    └─ 末行 el-row：搜索 + 重置 +（展开/收起，仅可见条件数 > 3 时渲染）
+       │    └─ 末行 el-row：搜索 + 重置 +（展开/收起，仅可见条件数超过 6 时渲染）
        ├─ 第三层：按钮（el-header）                ← 可选，无按钮时整层省略
        │    └─ .left-panel（新增按钮、批量操作等）
        └─ 第四层：表格（el-main.nopadding）
@@ -99,7 +99,7 @@ methods: {
 |---|---|---|
 | `key` | ✅ | `search` 模型键（v-model 落点），camelCase |
 | `label` | ✅ | prefix 文案（§3） |
-| `type` | ✅ | 控件类型：`input` / `select` / `dict` / `cascader` / `daterange` / `number` |
+| `type` | ✅ | 控件类型：`input` / `select` / `dict` / `cascader` / `daterange` / `number`；已登记扩展类型见下方白名单注 |
 | `placeholder` | 建议 | 占位文案（**input / number 默认「请输入」+ 字段名**，见 §3.5；`daterange` 用组件内置起止占位；`number` 不支持 prefix，靠它承载字段名） |
 | `hiddenKey` | 可选 | 内置字段隐藏清单键（与表格列 `showField` 同口径）；不配置则常显 |
 | `optionsKey` | select/cascader | 下拉数据源在页面 `options` 里的键 |
@@ -133,17 +133,18 @@ export const createSearch = () => {
 ```
 
 > **控件类型白名单**：`input`（el-input）/ `select`（el-select + el-option）/ `dict`（dict-select）/ `cascader`（el-cascader）/ `daterange`（sc-date-picker）/ `number`（el-input-number，不支持 prefix，用 placeholder）。新增控件类型必须先在模板补齐 `v-else-if` 渲染分支并登记到本表，禁止页面绕过配置私写控件。
+> **已登记扩展类型**（首个落地页 `eXproduct/products/manage`，模板分支与配置注释均已就位）：`brand`（BrandSelect 远程搜索品牌单选，适用万级主数据，prefix 由组件内置「品牌」承载）/ `attr`（AttrFilterControl 模板动态字段控件，描述符由 `attrSearchFieldOf` 映射，值落页面 `attrSearch` 草稿、搜索时收集为 `attrFilters` JSON，不走 `search` 模型与 normalize）。
 > **normalize 口径**：文本 `value || null`（空串不下发）；字典 / 级联单选 `value || null`；多选数组 `value && value.length ? value : null`；日期区间 `value && value.length === 2 ? value.join(',') : null`；后端要 List 的在 normalize 里包数组并配 `paramKey`。
 
 ### 2.2 渲染：单个 el-row + v-for（强制）
 
 **全部条件渲染在同一个 `el-row.search-fields` 里**，`v-for="(field, index) in visibleSearchFields"`，每格 `<el-col :span="8">` 按配置顺序自动换行（每行 3 格）：
 
-- `span` 固定 8（24 ÷ 3），**禁止** 6 / 12 / 16 / 24，禁止空 `el-col` 占位
+- `span` 固定 8（24 ÷ 3），**禁止** 6 / 12 / 16 / 24，禁止空 `el-col` 占位；一行 3 格、两行共 **6 个可视条件**，第 7 个起收起（§2.3）
 - **禁止手写多个 el-row 按行切条件**——增删 / 隐藏字段后 v-for 整体重排，空缺天然落在行尾，不存在「删一个字段中间缺一格」
 - **行间距必须保留**：`.search-fields { row-gap: 10px; margin-bottom: 10px; }`——换行产生的行与行之间保持 10px，不能贴死；条件区与按钮行之间同样 10px（样式见 `style-css-rule.md` §1）
 - 容器统一 `class="search-wrap search-wrap--dynamic"`，禁止行内容器 style；控件按 `field.type` 分发（完整模板见 `demos/index.vue`）
-- **模式标识必须挂**：`search-wrap--dynamic` 修饰类渲染左缘 3px 主色圆角竖条（落在左 padding 留白内，不占控件位），明显但隐蔽，用于与旧版手写固定行检索区区分——旧形态页面不带此修饰类，禁止给旧形态页面补挂（样式见 `style-css-rule.md` §1）：
+- **模式标识必须挂**：`search-wrap--dynamic` 修饰类渲染左缘 3px 灰色（`#909399`）圆角竖条（落在左 padding 留白内，不占控件位），**灰色即「该页已按 6 个可视统一优化」的标识**（主色 `var(--el-color-primary)` 为未统一的历史形态）；旧版手写固定行检索区不带此修饰类，禁止给旧形态页面补挂（样式见 `style-css-rule.md` §1）：
 
 ```html
 <!-- # 第二层：检索条件（配置驱动：全部条件同一个 el-row，每行 3 格自动换行） -->
@@ -153,7 +154,7 @@ export const createSearch = () => {
 			v-for="(field, index) in visibleSearchFields"
 			:key="field.key"
 			:span="8"
-			:class="{ 'default-hide': !searchExpanded && index >= 3 }"
+			:class="{ 'default-hide': !searchExpanded && index >= 6 }"
 		>
 			<el-input v-if="field.type === 'input'" v-model="search[field.key]" :placeholder="field.placeholder" clearable @keyup.enter="upsearch">
 				<template #prefix><span class="prefix-label">{{ field.label }}</span></template>
@@ -172,7 +173,7 @@ export const createSearch = () => {
 		</el-col>
 	</el-row>
 
-	<!-- # 末行：搜索 + 重置 +（展开/收起，仅可见条件 > 3 时渲染） -->
+	<!-- # 末行：搜索 + 重置 +（展开/收起，仅可见条件 > 6 时渲染） -->
 	<el-row :gutter="20">
 		<el-col :span="24">
 			<div style="display: flex;">
@@ -191,9 +192,20 @@ export const createSearch = () => {
 </div>
 ```
 
-### 2.3 展开 / 收起（按可见条件数动态判定）
+### 2.3 展开 / 收起（全站统一以 6 个可视为阈值）
 
-判定基于**可见条件**（配置清单经隐藏清单过滤后），不是配置总数：
+判定基于**可见条件**（配置清单经隐藏清单过滤后），不是配置总数。全站统一按 **两行 6 个可视** 处理，不再按页面选档：
+
+| 判定点 | 写法 | 含义 |
+|---|---|---|
+| 模板收起 | `index >= 6` | 可见清单第 7 个起挂 `.default-hide` |
+| `searchCollapsible` | `visibleSearchFields.length > 6` | 可见数 ≤ 6 时「展开/收起」入口自动不渲染 |
+| 展开效果 | 全量展示 | 收起时显示前 6 个（两行 × 3 格） |
+
+- **6 个可视（两行 × 3 格）是统一硬要求**：可见条件 ≤ 6 的页面首屏完整展示、不出现按钮；第 7 个起才折叠，首屏不被筛选区挤占
+- **阈值写死，禁止运行时切换**：模板 `index >= 6` 与 computed `length > 6` 必须成对出现，禁止按条件数动态算可视数，禁止再按页面分成 3 / 6 两档
+- 隐藏清单命中的字段不计数，接口回填后可见数变化由 `searchCollapsible` 自动适配，无需手改
+- 存量页面已按本规则全量统一：检索区左缘竖条改灰（`#909399`）即为「已统一」标识，主色竖条即未统一
 
 ```js
 computed: {
@@ -201,20 +213,15 @@ computed: {
 	visibleSearchFields() {
 		return SEARCH_FIELDS.filter(field => !field.hiddenKey || this.showField(field.hiddenKey));
 	},
-	// 可见条件 > 3 才需要折叠；动态裁剪到 ≤ 3 时展开入口自动消失、条件全量展示
+	// 6 个可视：可见条件 > 6 才折叠（模板 index >= 6 与之成对）
 	searchCollapsible() {
-		return this.visibleSearchFields.length > 3;
+		return this.visibleSearchFields.length > 6;
 	}
 }
 ```
 
-| 可见条件数 | 展示 | 展开/收起按钮 |
-|---|---|---|
-| ≤ 3 | 单行全显 | `v-if="searchCollapsible"` 自动不渲染 |
-| > 3 | 收起时前 3 个，其余 `default-hide` | 自动渲染 |
-
-> 与旧规范的关键差异：`searchExpanded` / `searchCollapsible` / `.default-hide` 是**常驻骨架**，条件数变化（含运行时隐藏清单回填）自动适配，**不再需要**「≤3 个时手工删按钮 / 删 computed / 删样式」——配置驱动下条件数本来就是动态的。
-> 收起态判定统一写 `:class="{ 'default-hide': !searchExpanded && index >= 3 }"`（index 是可见清单内的序号，不是配置序号）。
+> 与旧规范的关键差异：`searchExpanded` / `searchCollapsible` / `.default-hide` 是**常驻骨架**，条件数变化（含运行时隐藏清单回填）自动适配，**不再需要**「≤6 个时手工删按钮 / 删 computed / 删样式」——配置驱动下条件数本来就是动态的。
+> 收起态判定的 `index` 是可见清单内的序号，不是配置序号；写 `index >= 6`，与 `searchCollapsible` 的阈值成对出现。
 
 ### 2.4 搜索 / 重置与入参构造（配置派生）
 
@@ -257,6 +264,7 @@ resetSearch() {
    - **状态 Tab spread**（`...this.tabParams`）：spread 与分页键作为初始化 extras 保留，检索字段逐键折算进 `normalize`（含 forEach 批量 Number / 单键 if 守卫）。
    - **常驻骨架**：`searchExpanded` 必须保留在 data（模板双向绑定需响应式声明，computed 只接管可见清单/折叠判定）；≤3 条件时展开入口由 `v-if="searchCollapsible"` 自动不渲染，不手工删结构。
    - **≤2 条件配置驱动合并行**（如 setting/role、setting/dept、customers/area、merchants/area 及其镜像 eXmerchant/base/area）：检索与第三层合并为单个 `el-header`，左 `.left-panel` 置功能按钮（普通页）或上下文提示（左右布局页的区域路径 + 计数），右 `.right-panel > .right-panel-search` 置筛选；控件仍由 `v-for visibleSearchFields` 按 `field.key` 分发（配置驱动不变，模型/重置/入参随清单跟随），搜索 + 重置按钮带文案置最右；不挂 `search-wrap--dynamic`、不写检索区页面样式（全局 fix.scss / app.scss 已覆盖），豁免 prefix 与展开收起；`searchExpanded` 仍常驻 data，`searchCollapsible` 可省。仅适用于条件稳定 ≤2 的页面，条件跨过 2↔3 时整体换回动态骨架。
+   - **头部筛选条件在各状态下一致**：同一页面的状态 Tab 只切换检索参数并 reload，不按 Tab 裁剪 / 替换 / 隐藏检索字段，各状态下条件集与布局保持一致（上文「控件随页签裁剪」仅作存量历史形态保留，新增与改造页面一律按一致口径落地）。
    - **normalize 纯函数红线**：`searchFields.js` 的 normalize 必须是入参 value 的纯函数——禁止引用模块外自由变量（如守卫里的 `status`）、禁止 `this.*`（模块级箭头函数 this 不指向组件）、禁止折叠成常量（`() => null` / `() => true` 会丢失条件或恒下发）；守卫逻辑（Number 归一 + 枚举判定、trim、勾选才带参）必须完整折进 `value => ...` 体内，页面入参方法里被接管的补偿块同步删除。审计探针：`normalize:\s*(\(\)\s*=>|value\s*=>\s*\(this\.)` 全仓零命中。
 
 
@@ -596,9 +604,9 @@ computed: {
   visibleSearchFields() {
     return SEARCH_FIELDS.filter(field => !field.hiddenKey || this.showField(field.hiddenKey));
   },
-  // 可见条件 > 3 才需要折叠；裁剪到 ≤ 3 时展开入口自动消失，无需手改模板
+  // 6 个可视：可见条件 > 6 才折叠（模板 index >= 6 与之成对）
   searchCollapsible() {
-    return this.visibleSearchFields.length > 3;
+    return this.visibleSearchFields.length > 6;
   }
 }
 ```
@@ -715,12 +723,12 @@ methods: {
 | # | 要求 |
 |---|---|
 | ✅ | 页面自上而下固定四层：头部 Tab（可选）→ 检索条件 → 按钮（可选）→ 表格（§1.1） |
-| ✅ | **检索条件配置驱动**：`searchFields.js` 的 `SEARCH_FIELDS` 是唯一事实来源，单个 `el-row.search-fields` + `v-for="visibleSearchFields"` 渲染，每格 `:span="8"` 自动换行（§2.1–§2.2） |
+| ✅ | **检索条件配置驱动**：`searchFields.js` 的 `SEARCH_FIELDS` 是唯一事实来源，单个 `el-row.search-fields` + `v-for="visibleSearchFields"` 渲染，每格 `:span="8"` 自动换行（一行 3 格，可视上限 6 个，见 §2.3） |
 | ✅ | **行间距必须保留**：`.search-fields { row-gap: 10px; margin-bottom: 10px; }`，换行后行与行之间不能贴死（§2.2） |
 | ✅ | 增删 / 隐藏字段后布局自动整体重排，行内不留缺格；字段增删只改 `searchFields.js`（§2.5） |
-| ✅ | 展开/收起由 `searchCollapsible`（可见条件数 > 3）动态判定，收起时 `index >= 3` 挂 `default-hide`；≤ 3 时入口自动不渲染，无需手工删结构（§2.3） |
+| ✅ | 展开/收起统一以 **6 个可视** 为阈值：`index >= 6` + 可见数 > 6 成对出现，收起显示前 6 个、第 7 个起收起；可见数 ≤ 6 时入口自动不渲染，无需手工删结构（§2.3） |
 | ✅ | `visibleSearchFields` 按 `hiddenKey` 过滤（与表格列 `showField` 同口径）；入参遍历可见字段按 `normalize` 折算，隐藏字段不下发（§2.3–§2.4） |
-| ✅ | 第二层容器统一用 `class="search-wrap search-wrap--dynamic"`（左缘主色竖条模式标识，区分新旧形态），禁止把容器样式写成行内 `style`（§2.2） |
+| ✅ | 第二层容器统一用 `class="search-wrap search-wrap--dynamic"`（左缘 3px 灰竖条 `#909399` 模式标识：灰色 = 已按 6 可视统一优化，主色 = 未统一的历史形态），禁止把容器样式写成行内 `style`（§2.2） |
 | ✅ | 搜索按钮后面必须紧跟重置按钮；`resetSearch` 用 `createSearch()` 派生初始值，禁止手写第二份字面量（§2.4） |
 | ✅ | 头部 Tab 只写 `label`+`name`，内容为空；切换用 `reload()` 而非 `upData()`（§1.3） |
 | ✅ | 所有筛选组件必须加 prefix（按 3.1-3.4 规范），文案由字段配置 `label` 下发 |
@@ -734,7 +742,7 @@ methods: {
 | ✅ | 所有字段名使用 camelCase，禁止 snake_case |
 | ✅ | 第三层 `el-header` 可选，有按钮时添加，无按钮时省略 |
 | ✅ | 左右布局页面的左侧面板必须用 `side-*` 统一 class 与结构（§11），行高由全局 `.el-tree.menu` 提供 |
-| ✅ | **列表页必须支持 keep-alive 静默刷新**：`index.vue` 提供 `refreshOnActivate()`（或 `refreshTable` / `loadList`），菜单切回时按当前页 + 排序 + 已应用条件静默重拉，不闪 loading / 不清选中 / 不回滚（§12） |
+| ✅ | **列表页必须支持 keep-alive 静默刷新（先分类再落位）**：A 动态表零代码（mixin ④ `scTable.silentRefresh()` 兜底）；B 静态 `:data` 表 / C 手工列表·树·卡片 必须页面级 `refreshOnActivate()`；D 编辑态 / 设计器 / 静态 Mock / 壳 / 登录页显式 `keepAliveRefresh: false` + 理由注释；均按当前页 + 排序 + 已应用条件重拉，不闪 loading / 不清选中 / 不回滚（§12） |
 | ✅ | delete 调用使用 `.delete(row.id)`，mod 调用使用 `.put(submitData)` |
 | ❌ | 禁止手写多个 `el-row` 按行切检索条件、禁止空 `el-col` 占位、禁止把 `span` 写成 6/12/16/24 来凑行 |
 | ❌ | 禁止行间距贴死（漏写 `.search-fields` 的 `row-gap: 10px`） |
@@ -747,7 +755,7 @@ methods: {
 | ❌ | 禁止 mod 成功后直接用 `submitData` / `data` 覆盖行数据（`Object.assign(item, data)`），必须调 `get` 接口重新查询 |
 | ❌ | 禁止在 prop / v-model / search 中使用 snake_case 字段名 |
 | ❌ | 禁止给左侧面板按业务另起 class 名（如 `group-aside`/`type-aside`/`category-aside`）或在页面内自定义树行高 |
-| ❌ | 禁止用 `table.refresh()` / `upData()` / `reload()` 充当静默刷新（会闪 loading、清选中、滚回顶部）；也禁止列表页不提供任何刷新方法（菜单切回永远是旧快照） |
+| ❌ | 禁止用 `table.refresh()` / `upData()` / `reload()` 充当静默刷新（会闪 loading、清选中、滚回顶部）；禁止动态表 / 静态表 / 手工列表不落位（切回永远是旧快照）；禁止编辑态页无理由地补自动重拉，也禁止无注释地 `keepAliveRefresh: false` |
 
 
 ---
@@ -848,26 +856,46 @@ el-container                                  ← 根容器（横向）
 
 ## 12. keep-alive 静默刷新（菜单切回即更新）
 
-> 本节为列表页「菜单切回自动刷新」的**唯一处理方案**。真实参照：`eXenterprise/industrials/lines/index.vue` 的 `refreshOnActivate`、`eXmarketing/activity/manage/index.vue` 的 `refreshOnActivate`；机制见 `src/mixins/keepAliveRefresh.js`。
+> 本节为「菜单切回自动刷新」的**唯一处理方案**，实现 = 全局 mixin `src/mixins/keepAliveRefresh.js` + 表格组件 `scTable.silentRefresh()`。真实参照：动态表零代码（mixin ④ 兜底）、`eXenterprise/industrials/lines/index.vue`（页面级精修）、`eXplatform/order/supervision/index.vue`（手工列表）、`eXproduct/catalogs/manage/index.vue`（树/分类）、`setting/dic/index.vue`（显式退出）。
 
-### 12.1 机制：全局 mixin 按优先级探测刷新方法（强制）
+### 12.1 机制：全局 mixin + scTable.silentRefresh（五重守卫）
 
 layout 的 `router-view` 包在 `<keep-alive :include="keepLiveRoute">` 内，路由守卫 `afterEach` 会把访问过的页面组件名全部入缓存——点回已打开过的菜单只是**唤醒旧实例**，`created` / `mounted` 不重跑，页面停在旧数据快照。
 
-全局 mixin（`src/main.js` 中 `app.mixin(keepAliveRefresh)`）在缓存页 `activated` 时按以下优先级探测并调用：
+全局 mixin（`src/main.js` 中 `app.mixin(keepAliveRefresh)`）在缓存页 `activated` 时依次过五重守卫：
+
+| # | 守卫 | 行为 |
+|---|---|---|
+| ① | 仅路由根页面组件 | 按 `$route.matched` 的组件定义比对（兼容已解析组件与 ESM 双形态）；keep-alive 子树内的子组件也会收到 `activated`，在此被排除，**不要在子组件里再写激活刷新** |
+| ② | 首次激活跳过 | 实例级 Symbol 标记；初次进入数据已由 `created` / `mounted` 加载，标签页「刷新」重建实例后的首次激活同样跳过，避免双拉 |
+| ③ | 页面自带 `activated()` 时跳过 | Options API 钩子合并执行，页面已自行接管激活刷新，mixin 再叠加会双拉 |
+| ④ | `keepAliveRefresh: false` 退出 | 仅编辑态页 / 静态现场页使用（清单与写法见 §12.5） |
+| ⑤ | 刷新方法按优先级探测 | 见下表；全部落空则保持缓存快照 |
 
 | 优先级 | 方法 | 说明 |
 |---|---|---|
-| ① | `refreshOnActivate()` | 页面自定义激活刷新策略（最高优先，完全接管，**新页面统一用这个**） |
+| ① | `refreshOnActivate()` | 页面自定义激活刷新策略（最高优先，完全接管；需要联动角标 / 数据源、或不在 scTable 里取数时用） |
 | ② | `refreshTable()` | 与列表脚部「刷新」同口径 |
 | ③ | `loadList()` | 全站列表页标准取数方法 |
-| — | 都没有 | 保持缓存快照不刷新（**不允许**：表现为「切回还是旧数据」） |
+| ④ | `scTable.silentRefresh()` | **兜底**：页面内（含被壳组件包一层的场景）有 scTable 实例时自动静默重取一页 |
+| — | 都没有 | 保持缓存快照不刷新（只允许出现在 §12.5 的退出页，否则表现为「切回还是旧数据」） |
 
-**强制**：每个列表页 `index.vue` 必须至少提供上表一个方法。页面若自带 `activated()` 钩子，mixin 会跳过（守卫 3，避免双拉），此时必须在 `activated` 内自行接管刷新；`keepAliveRefresh: false` 仅限纯静态页 / 特殊现场页退出。
+**关键结论：动态表页面零代码即可获得静默刷新。** 只要表格是 `scTable` + `:apiObj`（`apiObj.get` 为函数），mixin 的 ④ 级兜底会自动按「当前页码 + 排序 + 已生效参数」重取一页：`findSilentTable` 按组件名 `scTable` + `silentRefresh` 能力探测（ref 叫 `table` / `listTable` / 任意名均可），最多下探两层 `$refs`，覆盖被壳组件包裹的表格。新页面无需再逐页复制刷新代码。
 
-> 子组件也会收到 `activated`，mixin 已按 `$route.matched` 计算当前路由根页面组件过滤，**不要在子组件里再写激活刷新**（会重复请求）。
+调用结果统一 `.catch(() => {})` 静默降级：刷新失败保留缓存快照展示，不弹错、不影响页面激活。
 
-### 12.2 静默口径（强制）
+### 12.2 先分类：四种页面形态与落位（强制）
+
+补刷新前先判形态，**不同形态的落位不同**，不要一律往页面里塞 `refreshOnActivate()`：
+
+| 形态 | 识别特征 | 落位 |
+|---|---|---|
+| A. 动态 scTable | `<scTable :apiObj="...">`（驼峰 `<scTable>` 与 kebab `:api-obj` 两种写法并存），且 `apiObj.get` 为函数 | **零代码**：靠 mixin ④ 兜底；需联动角标 / 筛选数据源时再补 `refreshOnActivate()`（§12.4.1） |
+| B. 静态 `:data` 本地表 | `:data="rows"` + `hide-pagination`，`apiObj` 缺 `get`；页面自行切片分页 | `silentRefresh()` 直接返回 `false` 空转 → **必须页面级** `refreshOnActivate()` 按已生效筛选重算切片（§12.4.3） |
+| C. 手工列表 / 树 / 卡片 / 统计面板 | 无 scTable，页面自己 `loadData()` / `loadTree()` / `loadLatest()` 取数 | 取数方法加 `silent = false` 形参 + `refreshOnActivate()`（§12.4.2 / §12.4.4） |
+| D. 编辑态 / 设计器 / 静态 Mock / 壳 / 登录 | 有未保存草稿（`el-switch` 直改配置、页脚保存按钮）、装修画布、`beforeRouteLeave` 守卫、本地 mock 报表、路由透传壳、登录页 | **显式退出** `keepAliveRefresh: false` + 注释理由（§12.5），不补刷新 |
+
+### 12.3 静默口径（强制）
 
 「静默」= 只更新数据本身，界面现场全部保留：
 
@@ -879,7 +907,9 @@ layout 的 `router-view` 包在 `<keep-alive :include="keepLiveRoute">` 内，�
 
 > **禁止**直接调 `this.$refs.table.refresh()` / `upData()` / `reload()` 充当静默刷新：`scTable.refresh()` 内部必然 `loading = true` + `clearSelection()` + `setScrollTop(0)`，页面会闪一下并跳回顶部（手动点刷新按钮仍走它们，不受此限）。
 
-### 12.3 实现模板（推荐写法）
+### 12.4 实现模板（按形态取用）
+
+#### 12.4.1 动态 scTable：需要联动时写页面级方法
 
 ```js
 /**
@@ -922,14 +952,129 @@ async refreshOnActivate() {
 3. **主数据先于列表**：行派生字段（档期名、客群文案、区域名等）依赖本页缓存，必须先 `loadFilterOptions()` 再取列表。
 4. **失败兜底**：取数方法失败分支若会顺手清空 `listTotal` 等计数，需在静默刷新里还原（`this.listTotal = table.total`），表格数据保持不变。
 5. **不与保存回调重复刷新**：`handleSuccess`（add → `refresh()` / mod → 单行合并）仍走原逻辑，激活刷新只服务「菜单切回」。
+6. **能复用就别手写**：只需重取表格一页时，直接 `return this.$refs.table.silentRefresh();`（已含并发守卫、请求序号收敛、`hidePagination` 处理、`dataChange` 事件）；上面手写版仅用于需先刷主数据 / 改写响应结构 / 表格非 scTable 的场景。
 
-### 12.4 检查清单
+#### 12.4.2 手工列表：取数方法加 `silent` 形参
+
+无 scTable 的页面（手写分页、卡片流、统计面板）由页面自己取数，按同一口径加开关，**其余调用方零改动**（默认 `silent = false` 行为不变）：
+
+```js
+/**
+ * 取数：silent = true 为菜单切回静默刷新——不置 loading、不清空列表、不弹错，
+ * 失败直接返回保留快照；Tab 角标 / 统计在该路径下一并重算
+ */
+async loadData(silent = false) {
+	if (!silent) this.loading = true;
+	try {
+		const res = await this.$API.trade.orderSupervision.page.get(this.buildParams());
+		if (res.code !== 200) {
+			if (silent) return; // 静默：错误不动现场
+			this.rows = [];
+			this.total = 0;
+			this.$message.error(res.message);
+			return;
+		}
+		this.rows = res.data.records || [];
+		this.total = Number(res.data.total) || 0;
+	} finally {
+		if (!silent) this.loading = false;
+	}
+},
+// 菜单切回：先刷角标（失败不拦列表），再按当前 Tab + 已生效条件 + 当前页码重拉
+refreshOnActivate() {
+	this.loadStats().catch(() => {});
+	return this.loadData(true);
+}
+```
+
+> 一次性加载型页面的取数方法同样加 `silent` 形参（如 `loadNotices(silent)`、`loadProfile()`）；页面有抽屉/设计态时先判现场再返回，例如 `if (this.dialog.design || this.dialog.save) return;`（未保存草稿优先）。
+
+#### 12.4.3 静态 `:data` 表：页面级接管
+
+`:data` + `hide-pagination` 的表格没有 `apiObj.get`，`scTable.silentRefresh()` 会直接返回 `false`（静默空转）——这是**最容易被误判为「已覆盖」的漏点**。取数方法同样加 `silent` 形参，重拉后按「已生效筛选 + 当前页」重算切片，不重置页码：
+
+```js
+// 静态表（:data + hide-pagination，无 apiObj.get）：必须页面级接管，silentRefresh 在此无效
+refreshOnActivate() {
+	return this.loadRows(true);
+}
+```
+
+#### 12.4.4 树 / 分类页：保留选中与展开
+
+左分类 + 右列表、或纯树页重拉时，**必须**沿用当前选中节点并在重绘后恢复展开路径（`el-tree` 换 `treeKey` 重建后自行恢复 `expandedKeys` / `currentKey`，与 `setting/menu` 同范式）：
+
+```js
+async loadTree(selectId, silent = false) {
+	if (!silent) this.loading = true;
+	try {
+		const res = await this.$API.product.catalog.tree.get();
+		if (!res) return;
+		this.treeData = res.data || [];
+		this.treeKey += 1; // 强制重建树，展开与选中由下一行恢复
+		await this.$nextTick();
+		if (selectId) await this.expandToNode(selectId);
+	} catch (error) {
+		if (!silent) this.$message.error(error.message);
+	} finally {
+		if (!silent) this.loading = false;
+	}
+},
+// 菜单切回：沿用当前选中节点，不把右侧打回「全部」
+refreshOnActivate() {
+	return this.loadTree(this.currentId, true);
+}
+```
+
+### 12.5 显式退出：`keepAliveRefresh: false`（例外，必须写理由）
+
+只有下表中的页面允许不刷新；**每处退出都要写中文理由注释**，后续 Review 以注释为准，禁止无注释地静默退出。
+
+| 类别 | 判定特征 | 为什么必须退出 |
+|---|---|---|
+| 配置 / 开关类表单页 | `el-switch`、输入项 `@change` 直接改配置，页脚有「保存配置 / 保存当前类型的所有配置项」 | 菜单切回自动重拉会覆盖未保存的修改 |
+| 装修设计器 / 页面编辑器 | 画布态 `dialog.design`、未保存草稿、`beforeRouteLeave` 守卫 | 重拉会清掉画布草稿与设计态 |
+| 商品 / 内容编辑器 | 富文本 + 多 Tab 草稿、草稿态校验 | 同上 |
+| 本地 Mock 静态报表 | 数据来自本地 mock，无后端取数 | 无数据可变、天然 no-op；若目录受「零触碰」测试守卫保护，**保持零改动**，不为了形式统一加标志 |
+| 路由透传壳 / 登录页 | 只做二次跳转或纯登录 | 无列表数据可刷 |
+| 已有定时轮询的实时监控页 | `setInterval` 轮询 | 激活再拉会与轮询叠加 |
+
+写法（模板统一：`name` 后两行中文注释 + 标志；无 `name` 的插在 `export default {` 之后）：
+
+```js
+export default {
+	name: 'config',
+	// 退出激活刷新（mixins/keepAliveRefresh 守卫④）：本页是可编辑的配置项清单，
+	// 开关 / 文本项改完需手动保存，切回菜单自动重拉会覆盖未保存的修改
+	keepAliveRefresh: false,
+	components: { dicDrawer }
+};
+```
+
+> 标志只对**路由根组件**生效：写在子组件 / 抽屉 / 列表壳上无效，也不要写。
+
+### 12.6 存量排查口径（补齐全站遗漏）
+
+1. **枚举**：`src/views/**/index.vue` 为排查全集；非 `index.vue` 的业务列表页（`audit.vue`、`list.vue` 等）同样适用本节。
+2. **动态表识别别只匹配 `<sc-table`**：仓内大量页面用驼峰 `<scTable>`，属性也有 `:apiObj` 与 `:api-obj` 两种写法，检索 / 正则要同时覆盖（漏判会把动态表误归静态表）。
+3. **静态表是最大隐性漏点**：`hide-pagination` + `:data` 的页看似有 scTable、实际 `silentRefresh()` 空转，必须按 §12.4.3 页面级接管。
+4. **有未保存草稿的不补刷新**：改判为 §12.5 显式退出，注释写清「重拉会覆盖什么」。
+5. **受测试「零触碰」守卫保护的目录不碰**：`git status --porcelain` 断言型测试（如报表模块）会把任何改动判 FAIL；这类目录里的 Mock 静态页保持零改动。
+6. **验证**：改动后跑 `node --check`（抽取行首 `<script>` 块检查语法；模板注释里的 `<script>` 片段会误报）+ ESLint + 既有测试；不要用 `refresh()` 顶替静默刷新来「通过检查」。
+
+### 12.7 检查清单
 
 | # | 检查项 |
 |---|---|
-| 1 | `index.vue` 是否有 `refreshOnActivate()`（或 `refreshTable` / `loadList`） |
-| 2 | 是否按当前页码 / 排序 / 已应用条件取数（未偷偷回第一页、未使用搜索草稿） |
-| 3 | 是否有 `table.loading` 并发守卫 |
-| 4 | 失败是否保留快照（不清表、不弹错） |
-| 5 | 行派生依赖的主数据是否先重拉 |
-| 6 | 页面自带 `activated()` 时，是否在 activated 内自行接管（否则 mixin 跳过、数据不更新） |
+| 1 | 是否先判形态（A/B/C/D），落位与分类一致（§12.2） |
+| 2 | A 类：`:apiObj` 是否绑定了带 `get` 的 api 对象（缺失则 ④ 兜底空转） |
+| 3 | B 类：是否页面级 `refreshOnActivate()` 按已生效筛选重算切片（`silentRefresh()` 在此无效） |
+| 4 | C 类：取数方法是否有 `silent` 形参，silent 路径不置 loading / 不清空 / 不弹错 |
+| 5 | 是否按当前页码 / 排序 / 已应用条件取数（未偷偷回第一页、未使用搜索草稿） |
+| 6 | 是否有并发守卫（`table.loading` / `reqSeq` / 方法内提前 return），不与首查、手动刷新叠加 |
+| 7 | 失败是否保留快照（不清表、不弹错） |
+| 8 | 行派生依赖的主数据、Tab 角标、筛选数据源是否先重拉 |
+| 9 | 树 / 分类页是否保留当前选中与展开路径 |
+| 10 | 页面自带 `activated()` 时，是否在 activated 内自行接管（否则 mixin 跳过、数据不更新） |
+| 11 | D 类是否写了 `keepAliveRefresh: false` + 中文理由注释（§12.5） |
+| 12 | 是否误用 `refresh()` / `upData()` / `reload()` 充当静默刷新 |

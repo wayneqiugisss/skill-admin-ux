@@ -45,7 +45,7 @@
         :model="form"
         :disabled="mode == 'view'"
         :rules="rules"
-        label-width="100px"
+        label-position="top"
         v-loading="loading"
       >
         <el-card class="form-card" shadow="never">
@@ -390,7 +390,7 @@ emits: ["success", "closed"],
 | ✅ | submitData **显式逐字段构造**，禁止 `{...this.form}`；setData **显式逐字段赋值**，禁止 `{...data}` |
 | ✅ | mod 用 `PUT` 且必须带主键；创建人/更新人由后端填充，前端不传 |
 | ✅ | 必须在 `emits` 声明 `success` 与 `closed` |
-| ❌ | 禁止 `label-position="top"`；禁止列数与档位错配（`50%` 配两列、`75%` 配三列）；禁止在应并排的卡片里整卡退回单列（通栏例外除外） |
+| ❌ | 禁止 `label-position="left"` / `"right"` / 不写（必须 `label-position="top"`，且不写 `label-width`）；禁止列数与档位错配（`50%` 配两列、`75%` 配三列）；禁止在应并排的卡片里整卡退回单列（通栏例外除外） |
 | ❌ | 禁止自绘 `el-upload`、自研上传/选择器、使用未全局注册的 `ScFileUpload` |
 | ❌ | 禁止 view 态显示保存按钮或保留可编辑表单 |
 | ❌ | 禁止使用 snake_case 字段名 |

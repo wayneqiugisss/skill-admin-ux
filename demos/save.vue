@@ -13,14 +13,14 @@
 		<el-container direction="vertical">
 			<!-- # nopadding 清掉全局 .el-main 的 15px，留白统一由 .drawer-form 的 16px 提供 -->
 			<el-main class="nopadding">
-				<!-- label-width 100px；禁止 label-position="top"（多列下会变成多列高塔） -->
+				<!-- label-position="top"（全站唯一标签位置，禁止 left/right/不写；不写 label-width） -->
 				<el-form
 					ref="dialogForm"
 					class="drawer-form"
 					:model="form"
 					:disabled="mode == 'view'"
 					:rules="rules"
-					label-width="100px"
+					label-position="top"
 					v-loading="loading"
 				>
 					<!-- # 分块卡片：类名统一 .form-card，禁止按业务另起 -->

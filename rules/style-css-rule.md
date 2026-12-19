@@ -40,8 +40,9 @@
 	box-sizing: border-box;
 }
 
-/* 第二层：配置驱动检索区模式标识——左缘 3px 主色圆角竖条（落在左 padding 留白内，不占控件位），
-   明显但隐蔽，用于与旧版手写固定行检索区区分；容器挂 search-wrap--dynamic 修饰类 */
+/* 第二层：配置驱动检索区模式标识——左缘 3px 灰色（#909399）圆角竖条（落在左 padding 留白内，不占控件位），
+   灰色 = 该页已按 6 个可视统一优化；主色 var(--el-color-primary) = 未统一的历史形态；
+   容器挂 search-wrap--dynamic 修饰类，旧版手写固定行检索区不带此修饰类 */
 .search-wrap--dynamic {
 	position: relative;
 }
@@ -53,7 +54,7 @@
 	bottom: 10px;
 	width: 3px;
 	border-radius: 2px;
-	background: var(--el-color-primary);
+	background: #909399;
 	opacity: 0.6;
 }
 
@@ -126,7 +127,7 @@
 ```
 
 - **禁止**把容器样式写成行内 `style="height: auto; width: 100%; padding: ..."`，一律用 `.search-wrap`
-- **模式标识必须挂**：配置驱动检索区容器一律 `class="search-wrap search-wrap--dynamic"`，左缘主色竖条（§1 样式块）是新旧形态的视觉分界——旧版手写固定行页面不带此修饰类，禁止给旧形态页面补挂
+- **模式标识必须挂**：配置驱动检索区容器一律 `class="search-wrap search-wrap--dynamic"`，左缘 3px 灰竖条（§1 样式块）既是新旧形态的视觉分界，也是「已按 6 个可视统一优化」的标识（灰色 = 已统一，主色 = 未统一）——旧版手写固定行页面不带此修饰类，禁止给旧形态页面补挂
 - **行间距统一由 `.search-fields` 的 `row-gap: 10px` 提供**（换行产生的行与行之间保持 10px，不能贴死），条件区与按钮行之间由 `margin-bottom: 10px` 提供；**禁止**逐行写 `style="margin-bottom: 10px;"`（旧版多 el-row 写法已废弃），末行（按钮行）不加 `margin-bottom`
 - 每格 `<el-col :span="8">` 由 v-for 自动填充，规则见 `list-page-rule.md` §2
 

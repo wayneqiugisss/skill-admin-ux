@@ -7,11 +7,12 @@
 			     每行 3 格自动换行，row-gap 保留行间距；增删 / 隐藏字段整体重排，行内不留缺格） -->
 			<div class="search-wrap search-wrap--dynamic">
 				<el-row :gutter="20" class="search-fields">
+					<!-- 可视规则：收起后保留前 6 个（两行 × 3 格），可见条件 > 6 才渲染展开/收起入口 -->
 					<el-col
 						v-for="(field, index) in visibleSearchFields"
 						:key="field.key"
 						:span="8"
-						:class="{ 'default-hide': !searchExpanded && index >= 3 }"
+						:class="{ 'default-hide': !searchExpanded && index >= 6 }"
 					>
 						<el-input v-if="field.type === 'input'" v-model="search[field.key]" :placeholder="field.placeholder" clearable @keyup.enter="upsearch">
 							<template #prefix><span class="prefix-label">{{ field.label }}</span></template>
@@ -80,7 +81,7 @@
 					</el-col>
 				</el-row>
 
-				<!-- # 末行：搜索 + 重置 +（展开/收起，仅可见条件 > 3 时渲染） -->
+				<!-- # 末行：搜索 + 重置 +（展开/收起，仅可见条件 > 6 时渲染） -->
 				<el-row :gutter="20">
 					<el-col :span="24">
 						<div style="display: flex;">
@@ -204,9 +205,9 @@ export default {
 		visibleSearchFields() {
 			return SEARCH_FIELDS;
 		},
-		// 可见条件 > 3 才需要折叠；动态裁剪到 ≤ 3 时展开入口自动消失，无需手改模板
+		// 6 个可视：可见条件 > 6 才折叠（模板 index >= 6 与之成对）
 		searchCollapsible() {
-			return this.visibleSearchFields.length > 3;
+			return this.visibleSearchFields.length > 6;
 		},
 	},
 	methods: {
@@ -322,12 +323,14 @@ export default {
 			}
 		},
 		/**
-		 * keep-alive 静默刷新（本页方法名即契约，每页必写）：
+		 * keep-alive 静默刷新（页面级精修版；先分类再决定要不要写，list-page-rule.md §12）：
+		 * 动态表（scTable + apiObj）可由 mixin ④ scTable.silentRefresh() 零代码兜底，本方法用于
+		 * 需要先刷筛选数据源 / 角标，或不在 scTable 里取数的页面。
 		 * 菜单切回缓存页时，其它页 / 其它人可能已改了数据，按「当前页 + 排序 + 已应用检索条件」重拉。
 		 * 静默口径——不闪表格 loading、不清选中、不重置滚动与页码，因此不能调 table.refresh()
 		 * （它必打 loading、clearSelection、滚回顶部），改为自行取数后写回表格内部数据。
 		 * 由全局 mixin mixins/keepAliveRefresh 在 activated 时按 ①refreshOnActivate ②refreshTable
-		 * ③loadList 顺序探测；页面自带 activated() 时 mixin 会跳过，须在 activated 内自行调用本方法。
+		 * ③loadList ④scTable.silentRefresh 顺序探测；页面自带 activated() 时 mixin 会跳过。
 		 */
 		async refreshOnActivate() {
 			const table = this.$refs.table;
@@ -358,8 +361,8 @@ export default {
 	padding: 10px 15px;
 	box-sizing: border-box;
 }
-/* 配置驱动检索区模式标识——左缘 3px 主色圆角竖条（落在左 padding 留白内，不占控件位），
-   明显但隐蔽，用于与旧版手写固定行检索区区分；容器挂 search-wrap--dynamic 修饰类 */
+/* 配置驱动检索区模式标识——左缘 3px 灰色（#909399）圆角竖条（落在左 padding 留白内，不占控件位），
+   灰色 = 该页已按 6 个可视统一优化，主色 = 未统一的历史形态；容器挂 search-wrap--dynamic 修饰类 */
 .search-wrap--dynamic {
 	position: relative;
 }
@@ -371,7 +374,7 @@ export default {
 	bottom: 10px;
 	width: 3px;
 	border-radius: 2px;
-	background: var(--el-color-primary);
+	background: #909399;
 	opacity: 0.6;
 }
 /* 全部条件同一 el-row 自动换行：row-gap 保留行间距（行与行不能贴死），

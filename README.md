@@ -27,6 +27,7 @@
 - 用抽屉承载编辑/配置表单（动态字段配置、复杂表单分块）
 - 两个模块的 Tab / 抽屉高度相似，需要共用一套组件 + 档案
 - 页面要展示数据字典值（认证状态、数据来源、类型、级别）或为字典列上色
+- 菜单切回缓存页需要静默刷新（动态表零代码 / 静态表与手工列表页面级接管 / 编辑态显式退出）
 - 统一团队后台页面风格、代码 Review 规范依据
 
 ## 页面骨架速览
@@ -37,15 +38,15 @@
 el-container
 └── el-container direction="vertical"
     ├── 第一层：div.page-tabs > el-tabs           ← 可选（同一实体多视图）
-    ├── 第二层：div.search-wrap.search-wrap--dynamic ← 配置驱动检索区（单 el-row v-for，一行三格自动换行，左缘主色竖条模式标识）
+    ├── 第二层：div.search-wrap.search-wrap--dynamic ← 配置驱动检索区（单 el-row v-for，一行三格自动换行，统一 6 个可视，左缘灰色竖条模式标识）
     ├── 第三层：el-header > .left-panel            ← 可选（业务按钮）
     └── 第四层：el-main.nopadding > scTable        ← 表格 + 操作列
 ```
 
 - **配置驱动**：全部条件声明在模块 `searchFields.js`（`SEARCH_FIELDS` + `createSearch`），单个 `el-row.search-fields` + `v-for` 每格 `span=8` 自动换行；增删 / 隐藏（`hiddenKey`）字段整体自动重排，行内不留缺格
 - **行间距保留**：`.search-fields { row-gap: 10px; margin-bottom: 10px; }`，换行后行与行之间不能贴死
-- **展开/收起动态判定**：可见条件 > 3 自动渲染并折叠第 4 个起；≤ 3 入口自动消失（`searchCollapsible`，骨架常驻无需手工删改）
-- **模式标识**：容器挂 `search-wrap--dynamic` 修饰类，左缘 3px 主色圆角竖条（明显但隐蔽），区分配置驱动新形态与旧版手写固定行；旧形态页面不带此修饰类
+- **展开/收起动态判定**：可见条件 > 6 自动渲染并折叠第 7 个起；≤ 6 入口自动消失（`searchCollapsible`，骨架常驻无需手工删改）
+- **模式标识**：容器挂 `search-wrap--dynamic` 修饰类，左缘 3px 灰色（`#909399`）圆角竖条——灰色 = 该页已按 6 个可视统一优化，主色 = 未统一的历史形态；旧形态页面不带此修饰类
 - **入参配置派生**：遍历可见字段按 `normalize` 折算，隐藏字段不下发；重置用 `createSearch()`
 - **左右布局**：左侧 `el-aside width="280px"` + `side-*` 分类面板，右侧仍是四层
 
@@ -96,6 +97,20 @@ el-container
 - 字典只答「值 → 显示名」，**不进语言包**（与 `skill-admin-i18n` 的边界）
 - 完整规范：`rules/dict-rule.md`；可复制代码：`demos/dict-label-demo.vue`
 
+### 列表页静默刷新：先分类，再落位
+
+菜单切回 keep-alive 缓存页时，页面默认停在旧快照。全局 mixin `src/mixins/keepAliveRefresh.js` 会按优先级探测刷新方法，**新页面不再一律手写刷新代码**：
+
+| 形态 | 识别特征 | 落位 |
+|---|---|---|
+| A. 动态 scTable | `<scTable :apiObj="...">` 且 `apiObj.get` 存在 | 零代码 — mixin ④ `scTable.silentRefresh()` 按当前页 + 排序 + 已生效参数静默重取 |
+| B. 静态 `:data` 表 | `hide-pagination` + `:data`，无 `apiObj.get` | 必须页面级 `refreshOnActivate()`（`silentRefresh()` 空转） |
+| C. 手工列表 / 树 / 卡片 | 无 scTable，自己 `loadData()` / `loadTree()` | 取数方法加 `silent` 形参 + `refreshOnActivate()` |
+| D. 编辑态 / 设计器 / Mock / 壳 / 登录 | 未保存草稿、装修画布、无后端取数 | 显式 `keepAliveRefresh: false` + 中文理由注释 |
+
+- 静默口径：不闪 loading、不清选中、不重置滚动与页码、失败保留快照；禁用 `refresh()` / `upData()` / `reload()` 充当
+- 完整规则与模板：`rules/list-page-rule.md` §12（五重守卫、四种形态、显式退出清单、存量排查口径、检查清单）
+
 ## 技能包目录结构
 
 ```
@@ -105,7 +120,7 @@ skill-admin-ux/
 ├── rules/                             # 纯文字规范（只写规则）
 │   ├── field-naming-rule.md           # snake_case → camelCase 字段映射
 │   ├── api-model-rule.md              # API 模型（RESTful 五方法、重复 key 排错）
-│   ├── list-page-rule.md              # 列表页四层 / 配置驱动检索区（searchFields.js）/ 左右布局左侧面板 / keep-alive 静默刷新（§12）
+│   ├── list-page-rule.md              # 列表页四层 / 配置驱动检索区（searchFields.js）/ 左右布局左侧面板 / keep-alive 静默刷新（§12：A/B/C/D 分类落位、零代码兜底、显式退出）
 │   ├── style-css-rule.md              # 列表页标准样式块与四层落点
 │   ├── drawer-layout-rule.md          # 两类抽屉骨架 + 表格边距 + 宽度档位（窄/中/宽）与列数绑定
 │   ├── form-drawer-card-rule.md       # 容器选型（对话框/抽屉）+ N/L/W 计分 + 档位与列数 + 卡片分区 + 通栏例外 + 组件白名单 + append-to-body 落点
@@ -134,9 +149,10 @@ skill-admin-ux/
 #    先定层（要不要 Tab / 有没有按钮）→ 检索区一律配置驱动（任意条件数同一形态）：
 #      模块目录建 searchFields.js（SEARCH_FIELDS + createSearch，照抄 demos/search-fields-demo.js）
 #      单个 el-row.search-fields + v-for，一行三格自动换行，row-gap:10px 保留行间距
-#      展开收起按可见条件数 > 3 动态判定；入参按 normalize 折算
-#    → 声明 refreshOnActivate()：菜单切回静默刷新（当前页 + 排序 + 已应用条件重拉，
-#      不闪 loading / 不清选中 / 不回第一页，禁用 table.refresh() 充当，§12）
+#      展开收起统一按 6 个可视（两行 × 3 格，可见数 > 6 才出入口）；入参按 normalize 折算
+#    → 静默刷新（先分类，§12）：动态表零代码（mixin ④ 兜底）；静态 :data 表 / 手工列表·树
+#      补 refreshOnActivate()（取数加 silent 形参）；编辑态/设计器显式 keepAliveRefresh: false
+#      不闪 loading / 不清选中 / 不回第一页，禁用 table.refresh() 充当
 #    左分类 + 右列表 → 左侧直接复制 demos/side-panel.vue
 #    → rules/list-page-rule.md §2 + demos/index.vue
 # 4. 新增/编辑容器：先数 N / L / W
@@ -158,7 +174,7 @@ skill-admin-ux/
 
 | 主题 | 唯一来源 |
 |---|---|
-| 列表页结构、配置驱动检索区、左右面板、keep-alive 静默刷新 | `rules/list-page-rule.md` |
+| 列表页结构、配置驱动检索区、左右面板、keep-alive 静默刷新（分类落位与退出） | `rules/list-page-rule.md` |
 | 列表页样式块 | `rules/style-css-rule.md` |
 | 抽屉宽度档位、列表型骨架与表格边距 | `rules/drawer-layout-rule.md` |
 | 容器选型（对话框 vs 抽屉）、N/L/W 计分、档位与列数、卡片分区、通栏例外、组件白名单、卡片样式 | `rules/form-drawer-card-rule.md` |

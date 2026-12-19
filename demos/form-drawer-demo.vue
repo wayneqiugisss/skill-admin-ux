@@ -23,7 +23,7 @@
 		@closed="handleClosed"
 	>
 		<!-- 样式落点写在 .drawer-form / .form-card（本组件模板内元素），不深穿透 .el-drawer__body -->
-		<el-form ref="formRef" class="drawer-form" :model="form" :rules="rules" :disabled="readonly" label-width="100px">
+		<el-form ref="formRef" class="drawer-form" :model="form" :rules="rules" :disabled="readonly" label-position="top">
 			<!-- 分区块 1：全部常规字段，一行三列 -->
 			<el-card class="form-card" shadow="never">
 				<template #header><span class="card-title">基本信息</span></template>
